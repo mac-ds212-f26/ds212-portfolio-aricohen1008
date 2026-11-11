@@ -2,4 +2,47 @@
 title: "Personal Visualization Journey"
 ---
 
-Add content here
+```{r}
+library(tidyverse)
+```
+
+```{r}
+step_data <- read_csv("/Users/aricohen/DS212/ds212-portfolio-aricohen1008/pvj/step_count.csv")
+```
+
+```{r}
+glimpse(step_data)
+```
+```{r}
+step_data <- step_data %>%
+  mutate(Date = mdy(Date)) 
+
+```
+
+
+```{r}
+step_data <- step_data %>%
+  rename(step_count = `Step Count`)
+
+```
+
+```{r}
+step_data <- step_data %>%
+  mutate(level = if_else(step_count >= 10000, "High (10,000+)", "Low (<10,000)"))
+```
+
+
+```{r}
+ggplot(step_data, aes(x = Date, y = step_count, color = level)) +
+  geom_point() +
+  scale_color_manual(values = c("High (10,000+)" = "darkgreen",
+                                "Low (<10,000)" = "tomato")) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Daily Step Count",
+    subtitle = "Subtitle: June-July 2026",
+    caption = "Data: Health App",
+    y = "Step Count"
+  )
+```
+
