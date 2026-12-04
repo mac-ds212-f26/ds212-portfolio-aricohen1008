@@ -40,9 +40,47 @@ ggplot(step_data, aes(x = Date, y = step_count, color = level)) +
   geom_smooth(method = "lm", se = FALSE) +
   labs(
     title = "Daily Step Count",
-    subtitle = "Subtitle: June-July 2026",
-    caption = "Data: Health App",
-    y = "Step Count"
+    subtitle = "June-July 2026",
+    caption = "Data: Health App Steps",
+    y = "Step Count",
+    color = "Step Count Level") +
+  theme_minimal() +
+  theme(
+  plot.title = element_text(hjust = 0.5),
+  plot.subtitle = element_text(hjust = 0.5)
+)
+```
+```{r}
+step_data <- step_data %>%
+  mutate(level = factor(
+    if_else(step_count >= 10000, "High (10,000+)", "Low (<10,000)"),
+    levels = c("High (10,000+)", "Low (<10,000)")
+  ))
+
+ggplot(step_data, aes(x = Date, y = step_count)) +
+  geom_hline(yintercept = 10000, linetype = "dashed", color = "gray50") +
+  geom_line(color = "gray80") +
+  geom_point(aes(color = level), size = 2.5) +
+  geom_smooth(method = "loess", se = FALSE, color = "gray30",
+              linewidth = 0.8, formula = y ~ x) +
+  scale_color_manual(values = c("High (10,000+)" = "darkgreen",
+                                "Low (<10,000)" = "tomato")) +
+  scale_y_continuous(labels = scales::comma) +
+  scale_x_date(date_breaks = "1 week", date_labels = "%b %d") +
+  labs(
+    title = "Daily Step Count",
+    subtitle = "June–July 2026",
+    caption = "Data: Health App Steps",
+    x = NULL,
+    y = "Steps per day",
+    color = "Step count level"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5),
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
   )
 ```
 
