@@ -109,7 +109,7 @@ ggplot(step_data, aes(x = Date, y = step_count)) +
   geom_smooth(method = "loess", se = FALSE, color = "gray30",
               linewidth = 0.8, formula = y ~ x) +
    annotate("text",
-           x = as.Date("2026-07-04"), y = 12000,
+           x = as.Date("2026-06-22"), y = 18000,
            label = "LOESS trend line",
            hjust = 0, color = "black", size = 2.4) +
   scale_color_manual(values = c("Weekday" = "steelblue",
@@ -127,16 +127,75 @@ ggplot(step_data, aes(x = Date, y = step_count)) +
     subtitle = "Step count peaked in early July, then fell drastically",
     caption = "Created by Ari Cohen, December 9th, 2026, Data: Health App Steps",
     x = NULL,
-    y = "Steps per day",
-    color = "Day type"
+    y = NULL,
+    color = ""
   ) +
   theme_minimal() +
   theme(
-    plot.title = element_text(hjust = 0.5),
-    plot.subtitle = element_text(hjust = 0.5),
-    plot.caption = element_text(hjust = 0.5),
+    plot.title = element_text(hjust = 0),
+    plot.subtitle = element_text(hjust = 0),
+    plot.caption = element_text(hjust = 0),
     legend.position = "bottom",
     panel.grid.minor = element_blank()
   )
 ```
+
+```{r}
+step_data <- step_data %>%
+  mutate(day_type = if_else(format(Date, "%u") %in% c("6", "7"),
+                            "Weekend", "Weekday"))
+
+arrow_date <- min(as.Date("2026-07-03"), max(step_data$Date, na.rm = TRUE))
+loess_fit <- loess(step_count ~ as.numeric(Date), data = step_data)
+arrow_y <- as.numeric(predict(loess_fit, data.frame(Date = arrow_date)))
+
+ggplot(step_data, aes(x = Date, y = step_count)) +
+  geom_hline(yintercept = 10000, linetype = "dashed", color = "gray50") +
+  geom_line(color = "gray80") +
+  geom_point(aes(color = day_type), size = 2.5) +
+  geom_smooth(method = "loess", se = FALSE, color = "gray30",
+              linewidth = 0.8, formula = y ~ x) +
+  annotate("text",
+           x = arrow_date - 7, y = 18000,
+           label = "LOESS trend line",
+           hjust = 0.5, color = "black", size = 2.4) +
+  annotate("segment",
+           x = arrow_date - 6, xend = arrow_date,
+           y = 17400, yend = arrow_y + 300,
+           linewidth = 0.4, color = "black",
+           arrow = arrow(length = unit(0.15, "cm"), type = "closed")) +
+  # 10k benchmark note, right end of the dashed line
+  annotate("text",
+           x = max(step_data$Date, na.rm = TRUE), y = 10000,
+           label = "10k steps, my daily goal",
+           hjust = 5, vjust = -0.6, color = "gray30", size = 2.4) +
+  scale_color_manual(values = c("Weekday" = "steelblue",
+                                "Weekend" = "darkorange")) +
+  scale_y_continuous(
+    breaks = seq(0, 30000, by = 5000),
+    labels = function(x) paste0(x / 1000, "k")
+  ) +
+  scale_x_date(
+    breaks = seq(as.Date("2026-06-01"), as.Date("2026-07-27"), by = "1 week"),
+    date_labels = "%b %d",
+    expand = expansion(add = c(0.5, 2))  # trims the empty space on the left
+  ) +
+  labs(
+    title = "Daily Step Count: June–July 2026",
+    subtitle = "Step count peaked in early July, then fell drastically",
+    caption = "Created by Ari Cohen, December 9th, 2026, Data: Health App Steps",
+    x = NULL,
+    y = NULL,
+    color = ""
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0),
+    plot.subtitle = element_text(hjust = 0),
+    plot.caption = element_text(hjust = 0),
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
+  )
+```
+
 
