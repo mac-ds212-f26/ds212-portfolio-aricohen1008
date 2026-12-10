@@ -190,9 +190,9 @@ ggplot(step_data, aes(x = Date, y = step_count)) +
   ) +
   theme_minimal() +
   theme(
-    plot.title = element_text(hjust = 0),
-    plot.subtitle = element_text(hjust = 0),
-    plot.caption = element_text(hjust = 0),
+    plot.title = element_text(hjust = -0.08),
+    plot.subtitle = element_text(hjust = -0.1),
+    plot.caption = element_text(hjust = -0.5, color = "gray30"),
     legend.position = "bottom",
     panel.grid.minor = element_blank()
   )
