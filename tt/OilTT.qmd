@@ -1,0 +1,86 @@
+---
+title: "HealthCareTT"
+format: html
+---
+
+```{r}
+library(tidytuesdayR)
+library(tidyverse)
+
+library(countrycode)
+```
+
+```{r}
+tuesdata <- tidytuesdayR::tt_load(2026, week = 40)
+
+avocado_oil_bottles <- tuesdata$avocado_oil_bottles
+avocado_oil_processed_foods <- tuesdata$avocado_oil_processed_foods
+```
+
+
+
+
+
+
+
+```{r}
+ggplot(avocado_oil_bottles, aes(x = total_sterols_mg_kg, y = product_origin)) +
+  geom_line()
+```
+
+```{r}
+avocado_oil_bottles |>
+  drop_na(total_sterols_mg_kg) |>
+  mutate(
+    adulterant = fct_na_value_to_level(factor(adulterant), level = "Pure"),
+    adulterant = fct_reorder(adulterant, total_sterols_mg_kg, .fun = median)
+  ) |>
+  ggplot(aes(x = total_sterols_mg_kg, y = adulterant)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey92", colour = "grey40") +
+  geom_jitter(aes(colour = adulterant == "Pure"),
+              height = 0.15, alpha = 0.7, size = 2) +
+  scale_colour_manual(values = c(`TRUE` = "darkgreen", `FALSE` = "firebrick"),
+                      guide = "none") +
+  labs(
+    title = "Do sterol levels separate pure from adulterated avocado oil?",
+    subtitle = "Each point is one bottle",
+    x = "Total sterols (mg/kg)",
+    y = NULL,
+    caption = "Source: TidyTuesday 2026, week 40"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r}
+avocado_oil_bottles |>
+  drop_na(product_origin) |>
+  mutate(adulterant = replace_na(adulterant, "Pure")) |>
+  count(product_origin, adulterant) |>
+  group_by(product_origin) |>
+  mutate(
+    n_total = sum(n),
+    pct = n / n_total,
+    label = paste0(product_origin, " (n=", n_total, ")")
+  ) |>
+  ungroup() |>
+  mutate(label = fct_reorder(label, if_else(adulterant == "Pure", pct, 0), .fun = sum)) |>
+  ggplot(aes(x = pct, y = label, fill = adulterant)) +
+  geom_col() +
+  scale_x_continuous(labels = scales::percent) +
+  scale_fill_manual(values = c(
+    "Pure" = "darkgreen",
+    "soybean oil" = "firebrick",
+    "sunflower/safflower oil" = "goldenrod"
+  )) +
+  labs(
+    title = "How much avocado oil is adulterated, by product origin?",
+    subtitle = "Share of bottles by detected adulterant; sample size in parentheses",
+    x = NULL, y = NULL, fill = NULL,
+    caption = "Source: TidyTuesday 2026, week 40"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.y = element_blank(), legend.position = "top")
+
+```
+

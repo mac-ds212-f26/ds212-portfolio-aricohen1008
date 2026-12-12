@@ -68,6 +68,8 @@ book:
       chapters:
       - tt/2025-07-08.qmd
       - tt/2025-07-15.qmd
+      - tt/portfolio.Rproj.html
+      - tt/hw1.qmd
 
     - part: "Pre-Class Learnings"
       chapters:
